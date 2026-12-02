@@ -65,15 +65,69 @@
   <a href="#catalog"><strong>♙</strong>حساب من</a>
 </nav>
 <script>
-const cards=[...document.querySelectorAll('.product')];let category='all';let favoritesOnly=false;
+const grid=document.getElementById('products');
 const search=document.getElementById('search');
-function render(){const q=search.value.trim().toLowerCase();let shown=0;cards.forEach(card=>{const matchCat=category==='all'||card.dataset.cat===category;const matchText=(card.dataset.name+' '+card.innerText).toLowerCase().includes(q);const matchFav=!favoritesOnly||card.querySelector('.heart').classList.contains('on');const visible=matchCat&&matchText&&matchFav;card.hidden=!visible;if(visible)shown++});document.getElementById('empty').style.display=shown?'none':'block';document.getElementById('count').textContent=shown+' محصول';}
-document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));favoritesOnly=false;render()});
+const empty=document.getElementById('empty');
+const count=document.getElementById('count');
+const API='https://snipermod.ir/portalshop/api/catalog';
+const icons={stars:'⭐',ton:'💎',premium:'🚀',gifts:'🎁',nft:'💠',username:'💠'};
+const labels={stars:'ستاره تلگرام',ton:'TON',premium:'تلگرام پرمیوم',gifts:'گیفت تلگرام',nft:'NFT و یوزرنیم',username:'یوزرنیم کلکسیونی'};
+let category='all',favoritesOnly=false,products=[],usingLiveCatalog=false;
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cardHtml(p){
+ const cat=String(p.category||p.product_type||'').toLowerCase();
+ const title=esc(p.title||'محصول VORTEX');
+ const desc=esc(p.description||labels[cat]||'محصول دیجیتال');
+ const amount=p.price_amount;
+ const currency=esc(p.price_currency||'');
+ const price=(amount===null||amount===undefined||amount==='')?'استعلام قیمت':('مبلغ ثبت‌شده: '+esc(amount)+' '+currency);
+ return '<article class="product" data-cat="'+esc(cat)+'" data-name="'+esc(title+' '+desc+' '+(labels[cat]||''))+'">'+
+ '<div class="producttop"><div class="picon">'+(icons[cat]||'✦')+'</div><button class="heart" aria-label="افزودن به علاقه‌مندی">♡</button></div>'+
+ '<span class="tag">'+esc(labels[cat]||'محصول دیجیتال')+'</span><h3>'+title+'</h3><div class="desc">'+desc+'</div>'+
+ '<div class="price">'+price+' <small>· موجودی و قیمت طبق کاتالوگ</small></div>'+
+ '<button class="buy" type="button" data-product="'+title+'">استعلام از پشتیبانی</button></article>';
+}
+function bindCards(){
+ document.querySelectorAll('.heart').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('on');b.textContent=b.classList.contains('on')?'♥':'♡';render()}));
+ document.querySelectorAll('.buy').forEach(b=>b.addEventListener('click',()=>{location.href='https://t.me/PIXORA1support'}));
+}
+function render(){
+ const q=search.value.trim().toLowerCase();
+ let shown=0;
+ document.querySelectorAll('.product').forEach(card=>{
+  const cat=card.dataset.cat||'';
+  const text=(card.dataset.name||card.innerText).toLowerCase();
+  const fav=card.querySelector('.heart')?.classList.contains('on');
+  const visible=(category==='all'||cat===category)&&text.includes(q)&&(!favoritesOnly||fav);
+  card.hidden=!visible;if(visible)shown++;
+ });
+ empty.style.display=shown?'none':'block';
+ empty.textContent=usingLiveCatalog&&!products.length?'هنوز محصول فعالی در فروشگاه ثبت نشده است.':'محصولی با این جست‌وجو پیدا نشد.';
+ count.textContent=usingLiveCatalog?(shown+' محصول آنلاین'):(shown+' محصول نمایشی');
+}
+document.getElementById('cats').addEventListener('click',e=>{
+ const b=e.target.closest('[data-cat]');if(!b)return;
+ category=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));
+ favoritesOnly=false;render();
+});
 search.addEventListener('input',render);
-document.querySelectorAll('.heart').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('on');b.textContent=b.classList.contains('on')?'♥':'♡';render()}));
-document.querySelectorAll('.buy').forEach(b=>b.addEventListener('click',()=>alert('بخش «'+b.dataset.product+'» در نسخه بعد به کاتالوگ و موجودی واقعی متصل می‌شود.')));
 document.querySelector('[data-nav="favorites"]').addEventListener('click',()=>{favoritesOnly=!favoritesOnly;render()});
-document.getElementById('year').textContent=new Date().getFullYear();render();
+document.getElementById('year').textContent=new Date().getFullYear();
+async function loadCatalog(){
+ try{
+  const response=await fetch(API,{headers:{Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw new Error('API '+response.status);
+  const payload=await response.json();
+  if(!payload.ok||!Array.isArray(payload.products))throw new Error('Invalid catalog');
+  products=payload.products;usingLiveCatalog=true;
+  grid.innerHTML=products.length?products.map(cardHtml).join(''):'';
+  bindCards();render();
+ }catch(error){
+  console.warn('VORTEX live catalog unavailable; showing preview catalog.',error);
+  usingLiveCatalog=false;bindCards();render();
+ }
+}
+bindCards();render();loadCatalog();
 </script>
 </body>
 </html>
