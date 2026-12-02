@@ -7,7 +7,7 @@ import logging
 import os
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -43,6 +43,23 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
 
+async def category_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+    labels = {
+        'stars': '⭐ ستاره تلگرام',
+        'ton': '💎 TON',
+        'premium': '🚀 تلگرام پرمیوم',
+        'gifts': '🎁 گیفت تلگرام',
+        'nft': '💠 NFT و یوزرنیم',
+    }
+    key = query.data.split(':', 1)[-1]
+    await query.message.reply_text(
+        f"بخش {labels.get(key, 'محصولات')} انتخاب شد. برای مشاهده موجودی و قیمت واقعی، فروشگاه را باز کن.",
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('🛍 ورود به فروشگاه', web_app=WebAppInfo(url=WEBAPP_URL))]])
+    )
+
+
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
         "برای شروع /start رو بزن. برای خرید و پشتیبانی فقط از مسیرهای رسمی فروشگاه استفاده کن."
@@ -55,6 +72,7 @@ def main() -> None:
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CallbackQueryHandler(category_callback, pattern=r"^catalog:(stars|ton|premium|gifts|nft)$"))
     log.info("PortalShop bot starting in polling mode")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
