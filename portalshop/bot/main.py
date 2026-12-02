@@ -16,7 +16,7 @@ logging.basicConfig(
 log = logging.getLogger("vortex.bot")
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-WEBAPP_URL = os.getenv("PORTALSHOP_WEBAPP_URL", "https://snipermod.ir/portalshop/").strip()
+WEBAPP_URL = os.getenv("PORTALSHOP_WEBAPP_URL", "https://snipermod.ir/").strip()
 SUPPORT_USERNAME = os.getenv("PORTALSHOP_SUPPORT_USERNAME", "PIXORA1support").strip().lstrip("@")
 OWNER_TELEGRAM_ID = int(os.getenv("PORTALSHOP_OWNER_ID", "8928632411") or "0")
 
