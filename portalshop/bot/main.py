@@ -17,6 +17,8 @@ log = logging.getLogger("portalshop.bot")
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 WEBAPP_URL = os.getenv("PORTALSHOP_WEBAPP_URL", "https://snipermod.ir/portalshop/").strip()
+SUPPORT_USERNAME = os.getenv("PORTALSHOP_SUPPORT_USERNAME", "").strip().lstrip("@")
+OWNER_TELEGRAM_ID = int(os.getenv("PORTALSHOP_OWNER_ID", "0") or "0")
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -31,8 +33,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             InlineKeyboardButton("🎁 گیفت", callback_data="catalog:gifts"),
         ],
         [InlineKeyboardButton("💠 NFT و یوزرنیم", callback_data="catalog:nft")],
-        [InlineKeyboardButton("💬 پشتیبانی", url="https://t.me/")],
     ]
+    if SUPPORT_USERNAME:
+        keyboard.append([InlineKeyboardButton("💬 پشتیبانی", url=f"https://t.me/{SUPPORT_USERNAME}")])
     text = (
         "سلام! به PortalShop خوش اومدی 👋\n\n"
         "بازار محصولات تلگرام و دارایی‌های دیجیتال.\n"
@@ -60,6 +63,17 @@ async def category_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     )
 
 
+async def admin_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user = update.effective_user
+    if not OWNER_TELEGRAM_ID or user.id != OWNER_TELEGRAM_ID:
+        await update.effective_message.reply_text("⛔ دسترسی مجاز نیست.")
+        return
+    await update.effective_message.reply_text(
+        "پنل مدیریتی PortalShop هنوز به API امن متصل نشده است.\n"
+        f"Bot: configured\nWeb App: {WEBAPP_URL}\nSupport: {SUPPORT_USERNAME or 'تنظیم نشده'}"
+    )
+
+
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
         "برای شروع /start رو بزن. برای خرید و پشتیبانی فقط از مسیرهای رسمی فروشگاه استفاده کن."
@@ -72,6 +86,7 @@ def main() -> None:
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("admin", admin_command))
     app.add_handler(CallbackQueryHandler(category_callback, pattern=r"^catalog:(stars|ton|premium|gifts|nft)$"))
     log.info("PortalShop bot starting in polling mode")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
