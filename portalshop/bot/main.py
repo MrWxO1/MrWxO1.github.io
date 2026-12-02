@@ -1,0 +1,63 @@
+"""PortalShop Telegram bot starter.
+
+Configure TELEGRAM_BOT_TOKEN in the process environment.
+This starter intentionally does not accept payments or request login codes.
+"""
+import logging
+import os
+
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
+from telegram.ext import Application, CommandHandler, ContextTypes
+
+logging.basicConfig(
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+)
+log = logging.getLogger("portalshop.bot")
+
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+WEBAPP_URL = os.getenv("PORTALSHOP_WEBAPP_URL", "https://snipermod.ir/portalshop/").strip()
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    keyboard = [
+        [InlineKeyboardButton("🛍 ورود به فروشگاه", web_app=WebAppInfo(url=WEBAPP_URL))],
+        [
+            InlineKeyboardButton("⭐ ستاره تلگرام", callback_data="catalog:stars"),
+            InlineKeyboardButton("🚀 پرمیوم", callback_data="catalog:premium"),
+        ],
+        [
+            InlineKeyboardButton("💎 TON", callback_data="catalog:ton"),
+            InlineKeyboardButton("🎁 گیفت", callback_data="catalog:gifts"),
+        ],
+        [InlineKeyboardButton("💠 NFT و یوزرنیم", callback_data="catalog:nft")],
+        [InlineKeyboardButton("💬 پشتیبانی", url="https://t.me/")],
+    ]
+    text = (
+        "سلام! به PortalShop خوش اومدی 👋\n\n"
+        "بازار محصولات تلگرام و دارایی‌های دیجیتال.\n"
+        "برای مشاهده محصولات، فروشگاه رو باز کن."
+    )
+    await update.effective_message.reply_text(
+        text, reply_markup=InlineKeyboardMarkup(keyboard)
+    )
+
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.effective_message.reply_text(
+        "برای شروع /start رو بزن. برای خرید و پشتیبانی فقط از مسیرهای رسمی فروشگاه استفاده کن."
+    )
+
+
+def main() -> None:
+    if not BOT_TOKEN:
+        raise SystemExit("TELEGRAM_BOT_TOKEN is missing; configure it as an environment variable.")
+    app = Application.builder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+    log.info("PortalShop bot starting in polling mode")
+    app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+
+if __name__ == "__main__":
+    main()
