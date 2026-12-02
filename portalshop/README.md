@@ -1,6 +1,6 @@
-# PortalShop
+# VORTEX
 
-A Persian RTL Telegram digital-assets storefront prototype for Telegram Stars, TON, Telegram Premium, Telegram Gifts, NFTs and collectible usernames.
+A premium Persian RTL Telegram digital-assets storefront prototype with a luxury black-and-gold identity for Telegram Stars, TON, Telegram Premium, Telegram Gifts, NFTs and collectible usernames.
 
 ## Current status
 
