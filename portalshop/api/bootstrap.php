@@ -1,19 +1,25 @@
 <?php
 declare(strict_types=1);
 
-$configPath = getenv('PORTALSHOP_CONFIG') ?: dirname(__DIR__) . '/config.php';
-if (!is_file($configPath)) {
-    $configPath = __DIR__ . '/config.example.php';
-}
+/*
+ * Production secrets belong outside public_html.
+ * Expected cPanel path: /home/CPANEL_USER/vortex-private/config.php
+ * Override with PORTALSHOP_CONFIG if the host uses another private path.
+ */
+$privateConfig = getenv('PORTALSHOP_CONFIG')
+    ?: dirname(dirname(dirname(__DIR__))) . '/vortex-private/config.php';
+$configPath = is_file($privateConfig) ? $privateConfig : __DIR__ . '/config.example.php';
 $config = require $configPath;
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+header('X-Frame-Options: DENY');
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $allowedOrigin = rtrim((string)($config['app_url'] ?? ''), '/');
-if ($origin !== '' && $allowedOrigin !== '' && hash_equals($allowedOrigin, $origin)) {
+if ($origin !== '' && $allowedOrigin !== '' && hash_equals($allowedOrigin, rtrim($origin, '/'))) {
     header('Access-Control-Allow-Origin: ' . $allowedOrigin);
     header('Vary: Origin');
 }
@@ -57,6 +63,8 @@ function request_method(): string {
 function request_path(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     $prefix = '/portalshop/api';
-    if (str_starts_with($path, $prefix)) $path = substr($path, strlen($prefix));
+    if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+        $path = substr($path, strlen($prefix));
+    }
     return '/' . trim($path, '/');
 }
