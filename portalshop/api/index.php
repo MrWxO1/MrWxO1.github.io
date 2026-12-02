@@ -13,9 +13,9 @@ try {
         // Health remains useful even before DB credentials are configured.
         try {
             db()->query('SELECT 1');
-            respond(200, ['ok' => true, 'service' => 'PortalShop API', 'database' => 'connected']);
+            respond(200, ['ok' => true, 'service' => 'VORTEX API', 'database' => 'connected']);
         } catch (Throwable $e) {
-            respond(503, ['ok' => false, 'service' => 'PortalShop API', 'database' => 'not_ready']);
+            respond(503, ['ok' => false, 'service' => 'VORTEX API', 'database' => 'not_ready']);
         }
     }
 
@@ -34,6 +34,6 @@ try {
 
     respond(404, ['ok' => false, 'error' => 'not_found']);
 } catch (Throwable $e) {
-    error_log('[PortalShop API] ' . $e->getMessage());
+    error_log('[VORTEX API] ' . $e->getMessage());
     respond(500, ['ok' => false, 'error' => 'internal_error']);
 }
