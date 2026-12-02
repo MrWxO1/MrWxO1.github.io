@@ -1,4 +1,4 @@
-# PortalShop bot deployment
+# VORTEX bot deployment
 
 ## Requirements
 - Python 3.10+
@@ -8,9 +8,9 @@
 ## Environment
 Set these variables in the hosting environment:
 - `TELEGRAM_BOT_TOKEN`: token from BotFather (secret; never commit it).
-- `PORTALSHOP_WEBAPP_URL`: HTTPS URL of the deployed Mini App/storefront.
-- `PORTALSHOP_SUPPORT_USERNAME`: support account username without @ (optional).
-- `PORTALSHOP_OWNER_ID`: numeric Telegram user ID for the owner-only /admin status command.
+- `VORTEX_WEBAPP_URL`: HTTPS URL of the deployed Mini App/storefront.
+- `VORTEX_SUPPORT_USERNAME`: support account username without @ (optional).
+- `VORTEX_OWNER_ID`: numeric Telegram user ID for the owner-only /admin status command.
 - `LOG_LEVEL`: INFO in production.
 
 ## Run
