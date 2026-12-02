@@ -1,4 +1,4 @@
-"""PortalShop Telegram bot starter.
+"""VORTEX Telegram bot starter.
 
 Configure TELEGRAM_BOT_TOKEN in the process environment.
 This starter intentionally does not accept payments or request login codes.
@@ -13,7 +13,7 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     level=os.getenv("LOG_LEVEL", "INFO").upper(),
 )
-log = logging.getLogger("portalshop.bot")
+log = logging.getLogger("vortex.bot")
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 WEBAPP_URL = os.getenv("PORTALSHOP_WEBAPP_URL", "https://snipermod.ir/portalshop/").strip()
@@ -37,7 +37,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if SUPPORT_USERNAME:
         keyboard.append([InlineKeyboardButton("💬 پشتیبانی", url=f"https://t.me/{SUPPORT_USERNAME}")])
     text = (
-        "سلام! به PortalShop خوش اومدی 👋\n\n"
+        "سلام! به VORTEX خوش اومدی 👋\n\n"
         "بازار محصولات تلگرام و دارایی‌های دیجیتال.\n"
         "برای مشاهده محصولات، فروشگاه رو باز کن."
     )
@@ -69,7 +69,7 @@ async def admin_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await update.effective_message.reply_text("⛔ دسترسی مجاز نیست.")
         return
     await update.effective_message.reply_text(
-        "پنل مدیریتی PortalShop هنوز به API امن متصل نشده است.\n"
+        "پنل مدیریتی VORTEX هنوز به API امن متصل نشده است.\n"
         f"Bot: configured\nWeb App: {WEBAPP_URL}\nSupport: {SUPPORT_USERNAME or 'تنظیم نشده'}"
     )
 
@@ -88,7 +88,7 @@ def main() -> None:
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("admin", admin_command))
     app.add_handler(CallbackQueryHandler(category_callback, pattern=r"^catalog:(stars|ton|premium|gifts|nft)$"))
-    log.info("PortalShop bot starting in polling mode")
+    log.info("VORTEX bot starting in polling mode")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 
